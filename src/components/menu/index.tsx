@@ -1,18 +1,18 @@
-import { useMenu } from "@refinedev/core";
-import { NavLink } from "react-router";
+import { SideNav, SideNavMenuItem } from "@carbon/react";
+import { useGo, useMenu } from "@refinedev/core";
 
 export const Menu = () => {
   const { menuItems } = useMenu();
 
+  const go = useGo();
+
   return (
-    <nav className="menu">
-      <ul>
-        {menuItems.map((item) => (
-          <li key={item.key}>
-            <NavLink to={item.route ?? "/"}>{item.label}</NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <SideNav expanded={true} defaultExpanded={true} isPersistent={true}>
+      {menuItems.map((item) => (
+        <SideNavMenuItem key={item.key} onClick={() => go({ to: item.route })} isActive={window.location.pathname.startsWith(item.route || "")}>
+          {item.label}
+        </SideNavMenuItem>
+      ))}
+    </SideNav>
   );
 };

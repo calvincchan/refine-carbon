@@ -1,10 +1,13 @@
 import { useNavigation } from "@refinedev/core";
 import { useTable } from "@refinedev/react-table";
 import { type ColumnDef, flexRender } from "@tanstack/react-table";
-import React from "react";
+import { useMemo } from "react";
+import { Category } from "../../lib/types";
 
 export const CategoryList = () => {
-  const columns = React.useMemo<ColumnDef<any>[]>(
+  const { edit, show, create } = useNavigation();
+
+  const columns = useMemo<ColumnDef<Category>[]>(
     () => [
       {
         id: "id",
@@ -49,10 +52,8 @@ export const CategoryList = () => {
         },
       },
     ],
-    []
+    [edit, show]
   );
-
-  const { edit, show, create } = useNavigation();
 
   const {
     reactTable: {

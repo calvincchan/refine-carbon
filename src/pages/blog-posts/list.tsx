@@ -1,10 +1,14 @@
+import { Button, Pagination, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@carbon/react";
 import { type GetManyResponse, useMany, useNavigation } from "@refinedev/core";
 import { useTable } from "@refinedev/react-table";
 import { type ColumnDef, flexRender } from "@tanstack/react-table";
-import React from "react";
+import { useMemo } from "react";
+import { BlogPostWithCategory, Category } from "../../lib/types";
 
 export const BlogPostList = () => {
-  const columns = React.useMemo<ColumnDef<any>[]>(
+  const { edit, show, create } = useNavigation();
+
+  const columns = useMemo<ColumnDef<BlogPostWithCategory>[]>(
     () => [
       {
         id: "id",
@@ -32,11 +36,11 @@ export const BlogPostList = () => {
 
           try {
             const category = meta.categories?.find(
-              (item) => item.id == getValue<any>()?.id
+              (item) => item.id == getValue<Category>()?.id
             );
 
             return category?.title ?? "Loading...";
-          } catch (error) {
+          } catch {
             return null;
           }
         },
@@ -51,11 +55,11 @@ export const BlogPostList = () => {
         accessorKey: "createdAt",
         header: "Created At",
         cell: function render({ getValue }) {
-          const dateValue = getValue<any>();
+          const dateValue = getValue<Date>();
           return dateValue
             ? new Date(dateValue).toLocaleString(undefined, {
-                timeZone: "UTC",
-              })
+              timeZone: "UTC",
+            })
             : "-";
         },
       },
@@ -73,33 +77,35 @@ export const BlogPostList = () => {
                 gap: "4px",
               }}
             >
-              <button
+              <Button
+                size="sm"
+                kind="secondary"
                 onClick={() => {
                   show("blog_posts", getValue() as string);
                 }}
               >
                 Show
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
+                kind="primary"
                 onClick={() => {
                   edit("blog_posts", getValue() as string);
                 }}
               >
                 Edit
-              </button>
+              </Button>
             </div>
           );
         },
       },
     ],
-    []
+    [edit, show]
   );
-
-  const { edit, show, create } = useNavigation();
 
   const {
     refineCore: {
-      result: { data: tableData },
+      result: { data: tableData, total },
     },
     reactTable: {
       getHeaderGroups,
@@ -107,11 +113,6 @@ export const BlogPostList = () => {
       setOptions,
       getState,
       setPageIndex,
-      getCanPreviousPage,
-      getPageCount,
-      getCanNextPage,
-      nextPage,
-      previousPage,
       setPageSize,
     },
   } = useTable({
@@ -137,7 +138,7 @@ export const BlogPostList = () => {
   }));
 
   return (
-    <div style={{ padding: "16px" }}>
+    <>
       <div
         style={{
           display: "flex",
@@ -145,88 +146,46 @@ export const BlogPostList = () => {
           justifyContent: "space-between",
         }}
       >
-        <h1>{"List"}</h1>
-        <button onClick={() => create("blog_posts")}>{"Create"}</button>
+        <h2>{"List"}</h2>
+        <Button size="sm" kind="primary" onClick={() => create("blog_posts")}>
+          {"Create"}
+        </Button>
       </div>
-      <div style={{ maxWidth: "100%", overflowY: "scroll" }}>
-        <table>
-          <thead>
-            {getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <th key={header.id}>
-                    {!header.isPlaceholder &&
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                  </th>
-                ))}
-              </tr>
+      <Table>
+        <TableHead>
+          <TableRow>
+            {getHeaderGroups()[0].headers.map((header) => (
+              <TableHeader key={header.id}>
+                {!header.isPlaceholder &&
+                  flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
+              </TableHeader>
             ))}
-          </thead>
-          <tbody>
-            {getRowModel().rows.map((row) => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div style={{ marginTop: "12px" }}>
-        <button
-          onClick={() => setPageIndex(0)}
-          disabled={!getCanPreviousPage()}
-        >
-          {"<<"}
-        </button>
-        <button onClick={() => previousPage()} disabled={!getCanPreviousPage()}>
-          {"<"}
-        </button>
-        <button onClick={() => nextPage()} disabled={!getCanNextPage()}>
-          {">"}
-        </button>
-        <button
-          onClick={() => setPageIndex(getPageCount() - 1)}
-          disabled={!getCanNextPage()}
-        >
-          {">>"}
-        </button>
-        <span>
-          <strong>
-            {" "}
-            {getState().pagination.pageIndex + 1} / {getPageCount()}{" "}
-          </strong>
-        </span>
-        <span>
-          | {"Go"}:{" "}
-          <input
-            type="number"
-            defaultValue={getState().pagination.pageIndex + 1}
-            onChange={(e) => {
-              const page = e.target.value ? Number(e.target.value) - 1 : 0;
-              setPageIndex(page);
-            }}
-          />
-        </span>{" "}
-        <select
-          value={getState().pagination.pageSize}
-          onChange={(e) => {
-            setPageSize(Number(e.target.value));
-          }}
-        >
-          {[10, 20, 30, 40, 50].map((pageSize) => (
-            <option key={pageSize} value={pageSize}>
-              {"Show"} {pageSize}
-            </option>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {getRowModel().rows.map((row) => (
+            <TableRow key={row.id}>
+              {row.getVisibleCells().map((cell) => (
+                <TableCell key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ))}
+            </TableRow>
           ))}
-        </select>
-      </div>
-    </div>
+        </TableBody>
+      </Table>
+      <Pagination
+        page={getState().pagination.pageIndex + 1}
+        pageSize={getState().pagination.pageSize}
+        totalItems={total}
+        pageSizes={[10, 20, 30, 40, 50]}
+        onChange={({ page, pageSize }) => {
+          setPageIndex(page - 1);
+          setPageSize(pageSize);
+        }} />
+    </>
   );
 };
